@@ -729,6 +729,29 @@ git-credential-gopass-install: $(git-credential-gopass_package)
 	mkdir -p $(DESTDIR)$(PREFIX)
 	$(untar) $< -C $(DESTDIR)$(PREFIX) -s ',^git.*,bin/~,'
 
+
+ifeq ($(os),linux)
+apps += eltclsh
+eltclsh_desc := editline tcl shell
+eltclsh_version := 1.21
+eltclsh_package := eltclsh-$(eltclsh_version).tar.gz
+
+eltclsh: $(eltclsh_package)
+$(eltclsh_package):
+	wget -c -O $@ "http://distfiles.openrobots.org/eltclsh/$@"
+	test -s $@ || rm -f $@
+
+eltclsh-install: $(eltclsh_package)
+	bsdtar -xf $<
+	cd eltclsh-$(eltclsh_version) && patch -p1 < ../build-eltclsh-only.patch
+	cd eltclsh-$(eltclsh_version) && autoreconf -vif
+	cd eltclsh-$(eltclsh_version) && ./configure
+	cd eltclsh-$(eltclsh_version) && $(MAKE)
+	# Can only be installed on /usr/local because of the library file
+	cd eltclsh-$(eltclsh_version) && sudo $(MAKE) install
+endif
+
+
 ## Add more here.
 
 

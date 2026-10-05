@@ -1,0 +1,78 @@
+diff --git a/configure.ac b/configure.ac
+index a53d55c..19fddac 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -3,11 +3,11 @@ dnl configure.in --
+ dnl	process this file with autoconf to produce a configure script.
+ dnl
+ AC_INIT([eltclsh],[1.21],[openrobots@laas.fr])
+-AC_PREREQ(2.59)
++AC_PREREQ([2.71])
+ 
+ AC_CONFIG_MACRO_DIR([m4])
+ AC_CONFIG_AUX_DIR([m4])
+-AC_CONFIG_HEADER([m4/elconfig.h])
++AC_CONFIG_HEADERS([m4/elconfig.h])
+ AC_CONFIG_LIBOBJ_DIR([compat])
+ AM_INIT_AUTOMAKE([foreign no-define subdir-objects])
+ 
+@@ -21,7 +21,19 @@ AC_PROG_CC
+ 
+ dnl Checks for headers --------------------------------------------------
+ dnl
+-AC_TYPE_SIGNAL
++m4_warn([obsolete],
++[your code may safely assume C89 semantics that RETSIGTYPE is void.
++Remove this warning and the `AC_CACHE_CHECK' when you adjust the code.])dnl
++AC_CACHE_CHECK([return type of signal handlers],[ac_cv_type_signal],[AC_COMPILE_IFELSE(
++[AC_LANG_PROGRAM([#include <sys/types.h>
++#include <signal.h>
++],
++		 [return *(signal (0, 0)) (0) == 1;])],
++		   [ac_cv_type_signal=int],
++		   [ac_cv_type_signal=void])])
++AC_DEFINE_UNQUOTED([RETSIGTYPE],[$ac_cv_type_signal],[Define as the return type of signal handlers
++		    (`int' or `void').])
++
+ AC_REPLACE_FUNCS(strlcat strlcpy)
+ 
+ 
+@@ -31,7 +43,7 @@ AC_SEARCH_LIBS([tputs], [termcap ncurses])
+ AC_SEARCH_LIBS([ceil], [m])
+ 
+ dnl libedit
+-AC_LANG_C
++AC_LANG([C])
+ 
+ AC_PREPROC_IFELSE(
+   [AC_LANG_PROGRAM([[#include <histedit.h>]],[[int a = EL_GETCFN]])],
+@@ -46,9 +58,6 @@ dnl tcl
+ SC_PATH_TCLCONFIG
+ SC_LOAD_TCLCONFIG
+ 
+-SC_PATH_TKCONFIG
+-SC_LOAD_TKCONFIG
+-
+ dnl runtime path
+ rdir=
+ for d in $LDFLAGS $LIBS $TCL_LIB_SPEC $TK_LIB_SPEC; do
+diff --git a/src/Makefile.am b/src/Makefile.am
+index d83f8eb..b854573 100644
+--- a/src/Makefile.am
++++ b/src/Makefile.am
+@@ -22,14 +22,11 @@ AM_CPPFLAGS+=	-DELTCLSH_LIBDIR='"${libdir}"'
+ AM_CPPFLAGS+=	-DELTCLSH_VERSION='"${PACKAGE_VERSION}"'
+ 
+ # interpreters
+-bin_PROGRAMS=		eltclsh elwish
++bin_PROGRAMS=		eltclsh
+ 
+ eltclsh_LDFLAGS=	${RUNTIME_PATH}
+ eltclsh_LDADD=		libcommon.la ${TCL_LIB_SPEC}
+ 
+-elwish_CPPFLAGS=	${TK_INCLUDE_SPEC} ${TK_XINCLUDES}
+-elwish_LDFLAGS=		${RUNTIME_PATH}
+-elwish_LDADD=		libcommon.la ${TK_LIB_SPEC} ${TCL_LIB_SPEC}
+ 
+ # package
+ lib_LTLIBRARIES=	libeltclsh.la
