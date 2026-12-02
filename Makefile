@@ -49,7 +49,7 @@ endif
 # for no topdir archives, add leading '/', then strip it for easier filename matching.
 define untar-install =
 	mkdir -p $(DESTDIR)$(PREFIX)
-	$(untar) $< -C $(DESTDIR)$(PREFIX)  --strip-components=1 \
+	$(untar) $< -C $(DESTDIR)$(PREFIX) \
 	-s ',^\($(bin)\)$$,/bin/~,p' \
 	-s ',.*\($(bin)\)\.\([0-9]\(\.gz\)\?\)$$,/share/man/man\2/\1.\2,p' \
 	-s ',^doc/,/share/doc/$1/,p' \
@@ -225,10 +225,10 @@ $(maven_package):
 	wget -c https://dlcdn.apache.org/maven/maven-3/$(maven_version)/binaries/$@
 
 apps += maven-install
-maven-install: PREFIX ?= /maven
+maven-install: PREFIX ?= /apache-maven
 maven-install: $(maven_package)
 	mkdir -p $(DESTDIR)$(PREFIX)
-	case "$<" in *.zip) $(unzip) $< -d $(DESTDIR)$(PREFIX);; *.tar.*) $(untar) $< -C $(DESTDIR)$(PREFIX) --strip-components=1;; esac
+	$(untar) $< -C $(DESTDIR)$(PREFIX) --strip-components=1
 
 
 # Warbler
